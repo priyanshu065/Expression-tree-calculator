@@ -1,22 +1,25 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <ctype.h>
 
-// Node Structure
 typedef struct Node {
     double data;
     char op;
     struct Node *left, *right;
 } Node;
 
+char *s;
+
+// Function Declarations
+Node *expression(void), *term(void), *factor(void);
+void freeTree(Node *n);
+
 // Create Node
 Node* create(double d, char op, Node *l, Node *r) {
     Node *n = malloc(sizeof(Node));
 
-    if (!n) {
-        printf("Memory allocation failed!");
-        exit(1);
-    }
+    if (!n) exit(1);
 
     n->data = d;
     n->op = op;
@@ -26,7 +29,7 @@ Node* create(double d, char op, Node *l, Node *r) {
     return n;
 }
 
-// Free Tree Memory
+// Free Memory
 void freeTree(Node *n) {
     if (!n) return;
 
@@ -35,47 +38,141 @@ void freeTree(Node *n) {
     free(n);
 }
 
+// Ignore Spaces
+void space() {
+    while (isspace((unsigned char)*s))
+        s++;
+}
+
+// Factor: Numbers and Parentheses
+Node* factor(void) {
+    space();
+
+    if (*s == '(') {
+        s++;
+
+        Node *n = expression();
+        space();
+
+        if (*s != ')') {
+            freeTree(n);
+            return NULL;
+        }
+
+        s++;
+        return n;
+    }
+
+    if (*s == '-') {
+        s++;
+
+        Node *r = factor();
+        if (!r) return NULL;
+
+        return create(0, '-',
+                      create(0, 0, NULL, NULL), r);
+    }
+
+    char *end;
+    double d = strtod(s, &end);
+
+    if (end == s) return NULL;
+
+    s = end;
+    return create(d, 0, NULL, NULL);
+}
+
+// Term: Multiplication and Division
+Node* term(void) {
+    Node *n = factor();
+
+    while (n) {
+        space();
+
+        if (*s != '*' && *s != '/')
+            break;
+
+        char op = *s++;
+        Node *r = factor();
+
+        if (!r) {
+            freeTree(n);
+            return NULL;
+        }
+
+        n = create(0, op, n, r);
+    }
+
+    return n;
+}
+
+// Expression: Addition and Subtraction
+Node* expression(void) {
+    Node *n = term();
+
+    while (n) {
+        space();
+
+        if (*s != '+' && *s != '-')
+            break;
+
+        char op = *s++;
+        Node *r = term();
+
+        if (!r) {
+            freeTree(n);
+            return NULL;
+        }
+
+        n = create(0, op, n, r);
+    }
+
+    return n;
+}
+
 // Main Function
 int main() {
     Node *root = NULL;
+    char str[200];
     int choice;
-    double num;
 
     while (1) {
         printf("\n--- EXPRESSION TREE CALCULATOR ---\n");
-        printf("1. Create Number Node\n");
-        printf("2. Display Root\n");
-        printf("3. Exit\n");
+        printf("1. Enter Expression\n");
+        printf("2. Exit\n");
         printf("Enter Choice: ");
 
-        if (scanf("%d", &choice) != 1) {
-            printf("Invalid Input!\n");
+        if (scanf("%d", &choice) != 1)
             break;
-        }
+
+        getchar();
 
         switch (choice) {
-            case 1:
-                printf("Enter Number: ");
+            case 1: {
+                printf("Enter Expression: ");
 
-                if (scanf("%lf", &num) != 1) {
-                    printf("Invalid Number!\n");
+                if (!fgets(str, sizeof(str), stdin))
                     break;
+
+                s = str;
+
+                Node *temp = expression();
+                space();
+
+                if (!temp || (*s != '\0' && *s != '\n')) {
+                    printf("Invalid Expression!\n");
+                    freeTree(temp);
+                } else {
+                    freeTree(root);
+                    root = temp;
+
+                    printf("Expression Tree Created Successfully!\n");
                 }
 
-                freeTree(root);
-                root = create(num, 0, NULL, NULL);
-
-                printf("Node Created Successfully!\n");
                 break;
+            }
 
             case 2:
-                if (root)
-                    printf("Root Value: %g\n", root->data);
-                else
-                    printf("Create Node First!\n");
-                break;
-
-            case 3:
                 freeTree(root);
                 printf("Thank You!\n");
                 return 0;
