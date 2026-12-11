@@ -18,7 +18,6 @@ void freeTree(Node *n);
 // Create Node
 Node* create(double d, char op, Node *l, Node *r) {
     Node *n = malloc(sizeof(Node));
-
     if (!n) exit(1);
 
     n->data = d;
@@ -44,13 +43,12 @@ void space() {
         s++;
 }
 
-// Factor: Numbers and Parentheses
+// Factor
 Node* factor(void) {
     space();
 
     if (*s == '(') {
         s++;
-
         Node *n = expression();
         space();
 
@@ -65,8 +63,8 @@ Node* factor(void) {
 
     if (*s == '-') {
         s++;
-
         Node *r = factor();
+
         if (!r) return NULL;
 
         return create(0, '-',
@@ -82,7 +80,7 @@ Node* factor(void) {
     return create(d, 0, NULL, NULL);
 }
 
-// Term: Multiplication and Division
+// Term
 Node* term(void) {
     Node *n = factor();
 
@@ -106,7 +104,7 @@ Node* term(void) {
     return n;
 }
 
-// Expression: Addition and Subtraction
+// Expression
 Node* expression(void) {
     Node *n = term();
 
@@ -130,6 +128,50 @@ Node* expression(void) {
     return n;
 }
 
+// Inorder Traversal
+void inorder(Node *n) {
+    if (!n) return;
+
+    if (n->op) printf("(");
+
+    inorder(n->left);
+
+    if (n->op)
+        printf("%c", n->op);
+    else
+        printf("%g", n->data);
+
+    inorder(n->right);
+
+    if (n->op) printf(")");
+}
+
+// Preorder Traversal
+void preorder(Node *n) {
+    if (!n) return;
+
+    if (n->op)
+        printf("%c ", n->op);
+    else
+        printf("%g ", n->data);
+
+    preorder(n->left);
+    preorder(n->right);
+}
+
+// Postorder Traversal
+void postorder(Node *n) {
+    if (!n) return;
+
+    postorder(n->left);
+    postorder(n->right);
+
+    if (n->op)
+        printf("%c ", n->op);
+    else
+        printf("%g ", n->data);
+}
+
 // Main Function
 int main() {
     Node *root = NULL;
@@ -139,7 +181,10 @@ int main() {
     while (1) {
         printf("\n--- EXPRESSION TREE CALCULATOR ---\n");
         printf("1. Enter Expression\n");
-        printf("2. Exit\n");
+        printf("2. Inorder Traversal\n");
+        printf("3. Preorder Traversal\n");
+        printf("4. Postorder Traversal\n");
+        printf("5. Exit\n");
         printf("Enter Choice: ");
 
         if (scanf("%d", &choice) != 1)
@@ -155,7 +200,6 @@ int main() {
                     break;
 
                 s = str;
-
                 Node *temp = expression();
                 space();
 
@@ -165,20 +209,40 @@ int main() {
                 } else {
                     freeTree(root);
                     root = temp;
-
-                    printf("Expression Tree Created Successfully!\n");
+                    printf("Tree Created Successfully!\n");
                 }
 
                 break;
             }
 
             case 2:
+                if (root) {
+                    printf("Inorder: ");
+                    inorder(root);
+                } else printf("Enter Expression First!");
+                break;
+
+            case 3:
+                if (root) {
+                    printf("Preorder: ");
+                    preorder(root);
+                } else printf("Enter Expression First!");
+                break;
+
+            case 4:
+                if (root) {
+                    printf("Postorder: ");
+                    postorder(root);
+                } else printf("Enter Expression First!");
+                break;
+
+            case 5:
                 freeTree(root);
                 printf("Thank You!\n");
                 return 0;
 
             default:
-                printf("Invalid Choice!\n");
+                printf("Invalid Choice!");
         }
     }
 
