@@ -4,9 +4,9 @@
 
 The Expression Tree Calculator is a menu-driven application developed using the C programming language.
 
-It uses a Binary Tree data structure to represent mathematical expressions and perform arithmetic operations.
+It uses a Binary Tree data structure to represent mathematical expressions, perform tree traversals, and evaluate arithmetic expressions.
 
-The project is developed step by step over four days, with each stage introducing new concepts and functionality.
+This project was developed over four days, with each day introducing new functionality and concepts.
 
 ## Features
 
@@ -22,9 +22,10 @@ The project is developed step by step over four days, with each stage introducin
 
 ## Technologies Used
 
-- Language: C
-- Data Structure: Binary Tree
-- Concepts: Pointers, Structures, Recursion, Dynamic Memory Allocation
+- **Language:** C
+- **Data Structure:** Binary Tree
+- **Concepts:** Pointers, Structures, Recursion, Dynamic Memory Allocation
+- **Compiler:** GCC
 
 ## Project Structure
 
@@ -35,30 +36,69 @@ Expression-Tree-Calculator/
 └── README.md
 ```
 
-
 ## How to Run
 
-Compile the program:
+### 1. Clone the Repository
+
+```bash
+git clone YOUR_REPOSITORY_URL
+```
+
+### 2. Open the Project Folder
+
+```bash
+cd Expression-Tree-Calculator
+```
+
+### 3. Compile the Program
 
 ```bash
 gcc main.c -o main
 ```
 
-Run the program:
+### 4. Run the Program
 
-```bash
-./main
-```
-
-For Windows PowerShell:
+**Windows PowerShell:**
 
 ```powershell
 .\main
 ```
 
+**Linux / macOS:**
+
+```bash
+./main
+```
+
+## Sample Input and Output
+
+**Input:**
+
+```text
+10 + 5 * 2
+```
+
+**Output:**
+
+```text
+Inorder: (10+(5*2))
+Preorder: + 10 * 5 2
+Postorder: 10 5 2 * +
+Result = 20
+```
+
+## Development Timeline
+
+| Day | Development |
+|---|---|
+| Day 1 | Node Structure and Memory Management |
+| Day 2 | Expression Parsing and Tree Construction |
+| Day 3 | Inorder, Preorder and Postorder Traversals |
+| Day 4 | Expression Evaluation and Final Testing |
+
 ## Learning Outcomes
 
-Through this project, I aim to understand:
+Through this project, I learned:
 
 - Binary Tree implementation
 - Recursive functions
@@ -67,6 +107,7 @@ Through this project, I aim to understand:
 - Operator precedence
 - Tree traversal algorithms
 - Dynamic memory allocation and deallocation
+- Memory management in C
 
 ## Author
 
@@ -76,5 +117,5 @@ Roll Number: 25EACCS241
 
 ## Project Status
 
-In Development – Four-Day Development Series.
+**Completed** – Developed as a Four-Day Development Series.
 
