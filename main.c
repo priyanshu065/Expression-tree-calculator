@@ -49,6 +49,7 @@ Node* factor(void) {
 
     if (*s == '(') {
         s++;
+
         Node *n = expression();
         space();
 
@@ -63,8 +64,8 @@ Node* factor(void) {
 
     if (*s == '-') {
         s++;
-        Node *r = factor();
 
+        Node *r = factor();
         if (!r) return NULL;
 
         return create(0, '-',
@@ -80,7 +81,7 @@ Node* factor(void) {
     return create(d, 0, NULL, NULL);
 }
 
-// Term
+// Term: Multiplication and Division
 Node* term(void) {
     Node *n = factor();
 
@@ -104,7 +105,7 @@ Node* term(void) {
     return n;
 }
 
-// Expression
+// Expression: Addition and Subtraction
 Node* expression(void) {
     Node *n = term();
 
@@ -172,6 +173,30 @@ void postorder(Node *n) {
         printf("%g ", n->data);
 }
 
+// Evaluate Expression
+double evaluate(Node *n, int *ok) {
+    if (!n->op)
+        return n->data;
+
+    double a = evaluate(n->left, ok);
+    double b = evaluate(n->right, ok);
+
+    switch (n->op) {
+        case '+': return a + b;
+        case '-': return a - b;
+        case '*': return a * b;
+
+        case '/':
+            if (b == 0) {
+                *ok = 0;
+                return 0;
+            }
+            return a / b;
+    }
+
+    return 0;
+}
+
 // Main Function
 int main() {
     Node *root = NULL;
@@ -179,16 +204,19 @@ int main() {
     int choice;
 
     while (1) {
-        printf("\n--- EXPRESSION TREE CALCULATOR ---\n");
+        printf("\n\n--- EXPRESSION TREE CALCULATOR ---\n");
         printf("1. Enter Expression\n");
         printf("2. Inorder Traversal\n");
         printf("3. Preorder Traversal\n");
         printf("4. Postorder Traversal\n");
-        printf("5. Exit\n");
+        printf("5. Evaluate Expression\n");
+        printf("6. Exit\n");
         printf("Enter Choice: ");
 
-        if (scanf("%d", &choice) != 1)
+        if (scanf("%d", &choice) != 1) {
+            printf("Invalid Input!\n");
             break;
+        }
 
         getchar();
 
@@ -219,24 +247,44 @@ int main() {
                 if (root) {
                     printf("Inorder: ");
                     inorder(root);
-                } else printf("Enter Expression First!");
+                } else {
+                    printf("Enter Expression First!");
+                }
                 break;
 
             case 3:
                 if (root) {
                     printf("Preorder: ");
                     preorder(root);
-                } else printf("Enter Expression First!");
+                } else {
+                    printf("Enter Expression First!");
+                }
                 break;
 
             case 4:
                 if (root) {
                     printf("Postorder: ");
                     postorder(root);
-                } else printf("Enter Expression First!");
+                } else {
+                    printf("Enter Expression First!");
+                }
                 break;
 
             case 5:
+                if (root) {
+                    int ok = 1;
+                    double result = evaluate(root, &ok);
+
+                    if (ok)
+                        printf("Result = %g", result);
+                    else
+                        printf("Error: Division by zero!");
+                } else {
+                    printf("Enter Expression First!");
+                }
+                break;
+
+            case 6:
                 freeTree(root);
                 printf("Thank You!\n");
                 return 0;
